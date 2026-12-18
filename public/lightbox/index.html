@@ -173,7 +173,7 @@ function clearFile(){orig=null;out=null;pdf=null;cv.hidden=true;setCanvas(1,1);$
 async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function startTrace(){
   locked=true;panel.hidden=true;pill.hidden=true;lock.classList.add('on');stage.classList.add('locked');
-  try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const p=f.call(el);if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+  // no full screen here: on ipad safari it puts an x button on the screen that comes back with every touch
   keepAwake();
   say('Locked. Double-tap with two fingers for controls.');
 }
