@@ -1,0 +1,21 @@
+vercel.json
+  s_00fe1423d8a956::t_648168d5990e77 3-4
+public/lightbox/index.html
+  s_00fe1423d8a956::t_7e8fbbda327e50 1-215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99f2b636a38b4e73f2949c28096a69c8dab662d7",
+  "prompts": {},
+  "sessions": {
+    "s_00fe1423d8a956": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3c5e636-9d49-4cc4-9e17-c88a911242f5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Yan Xue <y9xue@uwaterloo.ca>"
+    }
+  }
+}
