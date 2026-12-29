@@ -1,0 +1,19 @@
+src/components/Scene.tsx
+  s_63a300a2cd178e::t_d06f956b33a737 18-28,37,115-174,176-177,225-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a7a5de2c72dc0795e21bbe8b0dcf2f2d6cfdbf6d",
+  "prompts": {},
+  "sessions": {
+    "s_63a300a2cd178e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b93baf8-ff86-4de6-b18d-e0504a806809",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yan Xue <y9xue@uwaterloo.ca>"
+    }
+  }
+}
