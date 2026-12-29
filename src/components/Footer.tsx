@@ -96,7 +96,7 @@ export default function Footer() {
             would deadlock */}
         <m.span
           className="block"
-          initial="hidden"
+          initial={reduce ? false : 'hidden'}
           whileInView="show"
           viewport={{ once: true, amount: 0.3 }}
         >
@@ -140,7 +140,7 @@ export default function Footer() {
         </div>
 
         <m.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={reduce ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ delay: 0.15, duration: 0.7, ease: EASE }}
