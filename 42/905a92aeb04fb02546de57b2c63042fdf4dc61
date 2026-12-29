@@ -1,0 +1,19 @@
+src/components/Hero.tsx
+  s_63a300a2cd178e::t_cad6771fc5aed8 24-25,253,255-264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "42905a92aeb04fb02546de57b2c63042fdf4dc61",
+  "prompts": {},
+  "sessions": {
+    "s_63a300a2cd178e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b93baf8-ff86-4de6-b18d-e0504a806809",
+        "model": "unknown"
+      },
+      "human_author": "Yan Xue <y9xue@uwaterloo.ca>"
+    }
+  }
+}
