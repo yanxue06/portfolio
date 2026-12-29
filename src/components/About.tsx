@@ -122,7 +122,7 @@ export default function About() {
         <Kicker>about me</Kicker>
         <Statement />
         <m.p
-          initial={{ opacity: 0, y: 14 }}
+          initial={reduce ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ delay: 0.1, duration: 0.8, ease: EASE }}
