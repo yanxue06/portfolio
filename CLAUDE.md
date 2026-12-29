@@ -41,7 +41,7 @@ npm works too. Plain `bun run dev` does not serve `/api`; the counter quietly sh
 
 - Vite 5, React 18, TypeScript in strict mode with `noUnusedLocals` and `noUnusedParameters`. Unused imports fail the build.
 - Tailwind 3. Brand tokens in `tailwind.config.js`: cream `#F2ECDE`, navy `#0F1E3A`, gold `#C4A35C`.
-- Fonts are self-hosted through `@fontsource` (Archivo Variable, Space Mono) and imported in `main.tsx`. The README's mention of Google Fonts is out of date.
+- Fonts are self-hosted through `@fontsource` (Archivo Variable, Space Mono) and imported in `main.tsx`.
 - `@vercel/analytics` and `@vercel/speed-insights` are injected in `main.tsx`.
 
 ### Rules that are easy to break
