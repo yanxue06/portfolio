@@ -84,9 +84,11 @@ Both projects deploy from `main` on every push. An Ignored Build Step on each on
 
 | Project | Root Directory | Ignored Build Step |
 |---|---|---|
-| yxue.ca | `.` | `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ':(exclude)island'` |
-| island.yxue.ca | `island` | `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- .` |
+| yxue.ca | `.` | `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ':(exclude)island' \|\| exit 1` |
+| island.yxue.ca | `island` | `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . \|\| exit 1` |
 
 Each project's ignore step lives in `ignoreCommand` in its `vercel.json` (with an `echo` of the base commit in front, for the build log). It diffs against the last deployed commit when Vercel provides one, and falls back to `HEAD^`. Plain `HEAD^` only sees the last commit in a push, so a push that ends with a site-only commit would skip an island change made earlier in the same push.
+
+The `|| exit 1` means "build". Vercel only clones the last 10 commits, so when a project's last deploy is older than that, `git diff` can't find it and exits with 128, which Vercel counts as a failed deploy.
 
 Hobby plan: 100 GB/month of bandwidth is shared by both sites, so keep the game's download size in check.
