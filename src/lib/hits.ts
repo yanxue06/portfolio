@@ -3,8 +3,6 @@
    whole thing costs one request per session. plain `bun run dev` has no
    /api, so everything degrades to null silently. */
 
-export type Counts = { visits: number; clicks: number; likes: number }
-
 const SEEN = 'yx-visited'
 const LIKES = 'yx-likes'
 
@@ -38,14 +36,16 @@ function seen(): boolean {
 
 const returning = seen()
 
-export const counts: Promise<Counts | null> = fetch(
-  returning ? '/api/hits' : '/api/hits?k=visit',
+/* the total likes, for the heart */
+export const likes: Promise<number | null> = fetch(
+  returning ? '/api/hits?k=like' : '/api/hits?k=visit',
   returning ? undefined : { method: 'POST' },
 )
   .then((r) => (r.ok ? r.json() : null))
   .then((c) => {
-    if (c) rememberLikes(c.likes)
-    return c
+    if (!c) return null
+    rememberLikes(c.likes)
+    return c.likes
   })
   .catch(() => null)
 

@@ -1,32 +1,39 @@
 /* visits + clicks as immutable event blobs. vercel blob overwrites are
    eventually consistent (~60s window), so a read-modify-write counter
    rolls itself backwards under any concurrency — verified, not theory.
-   unique-key puts never conflict, and a list() sweep only ever lags the
-   truth, never regresses it. fine up to tens of thousands of events;
-   past that, add compaction. */
+   unique-key puts never conflict, and a list() only ever lags the truth,
+   never regresses it.
+
+   the hobby plan allows 2,000 puts + lists a month, and going over takes
+   the whole store away for 30 days. so the page only lists the likes, the
+   one total it shows, and beacons list nothing since nobody reads the reply. */
 import { list, put } from '@vercel/blob'
 
 /* click + like events carry their batch size in the name: c/<n>-<uuid> */
-async function sweep(ownKey?: string) {
-  const totals = { 'v/': 0, 'c/': 0, 'l/': 0 }
-  let sawOwn = false
-  for (const prefix of ['v/', 'c/', 'l/'] as const) {
-    let cursor: string | undefined
-    do {
-      const page = await list({ prefix, cursor, limit: 1000 })
-      for (const b of page.blobs) {
-        if (b.pathname === ownKey) sawOwn = true
-        totals[prefix] += prefix === 'v/' ? 1 : parseInt(b.pathname.slice(2), 10) || 0
-      }
-      cursor = page.hasMore ? page.cursor : undefined
-    } while (cursor)
-  }
-  return { visits: totals['v/'], clicks: totals['c/'], likes: totals['l/'], sawOwn }
+async function total(prefix: 'v/' | 'c/' | 'l/') {
+  let sum = 0
+  let cursor: string | undefined
+  do {
+    const page = await list({ prefix, cursor, limit: 1000 })
+    for (const b of page.blobs) {
+      sum += prefix === 'v/' ? 1 : parseInt(b.pathname.slice(2), 10) || 0
+    }
+    cursor = page.hasMore ? page.cursor : undefined
+  } while (cursor)
+  return sum
 }
 
-export async function GET() {
-  const { visits, clicks, likes } = await sweep()
-  return Response.json({ visits, clicks, likes })
+/* /api/hits is all three totals, for looking at by hand. the page asks for
+   ?k=like */
+export async function GET(req: Request) {
+  if (new URL(req.url).searchParams.get('k') === 'like') {
+    return Response.json({ likes: await total('l/') })
+  }
+  return Response.json({
+    visits: await total('v/'),
+    clicks: await total('c/'),
+    likes: await total('l/'),
+  })
 }
 
 export async function POST(req: Request) {
@@ -40,12 +47,6 @@ export async function POST(req: Request) {
     : `v/${crypto.randomUUID()}`
   await put(key, '1', { access: 'public', addRandomSuffix: false })
 
-  /* the fresh event may not have reached list() yet — count it by hand */
-  const { visits, clicks, likes, sawOwn } = await sweep(key)
-  const own = sawOwn ? 0 : 1
-  return Response.json({
-    visits: visits + (kind === 'click' || kind === 'like' ? 0 : own),
-    clicks: clicks + (kind === 'click' ? own * n : 0),
-    likes: likes + (kind === 'like' ? own * n : 0),
-  })
+  if (kind === 'click' || kind === 'like') return new Response(null, { status: 204 })
+  return Response.json({ likes: await total('l/') })
 }
