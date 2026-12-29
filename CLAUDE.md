@@ -57,6 +57,7 @@ npm works too. Plain `bun run dev` does not serve `/api`; the counter quietly sh
 - Records visits, clicks and likes. The only total the page displays is the like count on the heart button in `Hero.tsx`.
 - Every visit, click batch and like batch is written as its own immutable blob (`v/<uuid>`, `c/<n>-<uuid>`, `l/<n>-<uuid>`), and totals come from listing them.
 - Do not turn this into a read-modify-write counter. Vercel Blob overwrites are eventually consistent, so a single counter file loses counts under concurrent writes.
+- Keep it cheap. The Hobby plan includes 2,000 puts + lists a month, and going over [locks the store for 30 days](https://vercel.com/docs/vercel-blob/usage-and-pricing). The page only lists likes (`?k=like`), and beacons list nothing. Open `/api/hits` by hand to see all three totals.
 - It needs `BLOB_READ_WRITE_TOKEN`, which Vercel sets on the project once a Blob store is connected.
 - Browser storage keys: `yx-visited` (sessionStorage) and `yx-likes` (localStorage).
 

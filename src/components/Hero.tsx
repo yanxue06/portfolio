@@ -9,7 +9,7 @@ import {
 import { ArrowRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import Scene from './Scene'
-import { addLike, counts, peekLikes, rememberLikes } from '../lib/hits'
+import { addLike, likes, peekLikes, rememberLikes } from '../lib/hits'
 
 /* the mesh ships in its own chunk, off the critical path — until it lands,
    the circle is a flat gradient in the same palette */
@@ -77,9 +77,9 @@ function LikeButton({ reduce }: { reduce: boolean }) {
   const [mine, setMine] = useState(0)
   const squish = useSpring(1, { stiffness: 560, damping: 14 })
   useEffect(() => {
-    counts.then((c) => {
-      if (!c) return
-      setBase((prev) => Math.max(prev ?? 0, c.likes))
+    likes.then((n) => {
+      if (n == null) return
+      setBase((prev) => Math.max(prev ?? 0, n))
     })
   }, [])
   const total = (base ?? 0) + mine
