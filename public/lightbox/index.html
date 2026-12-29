@@ -155,7 +155,8 @@ async function openFile(f){
   try{
     if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
       await loadPdfLib();
-      pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+      // eval stays off: this pdf.js version can be tricked into running code hidden in a pdf's fonts (CVE-2024-4367)
+      pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;
       pages=pdf.numPages;$('pages').hidden=pages<2;
       stage.scrollTo(0,0);await renderPage(1);
     }else{
