@@ -15,7 +15,17 @@ const Water = lazy(() =>
 const FAR_RANGE =
   'M0 655 L160 585 L330 650 L500 596 L660 648 L840 590 L1010 650 L1180 598 L1330 652 L1440 625 L1440 900 L0 900 Z'
 
-export default function Scene({ progress }: { progress: MotionValue<number> }) {
+/* the sea's wavy top edge */
+const SEA_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 120' preserveAspectRatio='none'%3E%3Cpath d='M0 26 Q150 14 300 22 Q450 32 600 24 Q700 19 800 24 Q845 26 880 22 L880 120 L0 120 Z'/%3E%3C/svg%3E")`
+
+/* the drawing is two svgs with the sea between them, so both scale the same */
+const DRAWING = {
+  className: 'absolute inset-0 h-full w-full',
+  viewBox: '0 0 1440 900',
+  preserveAspectRatio: 'xMidYMax slice',
+}
+
+function Land({ progress }: { progress: MotionValue<number> }) {
   const reduce = useReducedMotion()
   /* the sun sets on an arc — drifting right while the drop accelerates —
      instead of falling in a straight line */
@@ -24,12 +34,7 @@ export default function Scene({ progress }: { progress: MotionValue<number> }) {
   const glowOpacity = useTransform(progress, [0.05, 0.5], [1, reduce ? 1 : 0.4])
 
   return (
-    <svg
-      className="absolute inset-0 h-full w-full"
-      viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden
-    >
+    <svg {...DRAWING}>
       <defs>
         <linearGradient id="horizonWash" x1="0" y1="260" x2="0" y2="660" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#c4a35c" stopOpacity="0" />
@@ -107,49 +112,69 @@ export default function Scene({ progress }: { progress: MotionValue<number> }) {
           <path d="M1344 786 l12 -38 l12 38 z" />
         </g>
       </g>
+    </svg>
+  )
+}
 
-      {/* the sea the cliff drops into — the heart's water shader, riding a
-          foreignObject so it scales with the scene. the wavy shoreline is
-          CSS clip-path on the inner div: safari ignores svg clipPaths on
-          foreignObject but honors clip-path on the html child. left edge
-          tucks under the cliff, top edge stays below the pine bases */}
-      <foreignObject x="560" y="780" width="880" height="120">
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            clipPath:
-              "path('M0 26 Q150 14 300 22 Q450 32 600 24 Q700 19 800 24 Q845 26 880 22 L880 120 L0 120 Z')",
-          }}
-        >
-          <Suspense
-            fallback={
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  background: 'radial-gradient(circle at 35% 30%, #7fa3bd 0%, #3f688c 55%, #2a4a6b 100%)',
-                }}
-              />
-            }
-          >
-            {/* the sea wears the site's dusk — slate navy with cream glints,
-                not the heart's pool blue */}
-            <Water
-              colorBack="#35608a"
-              colorHighlight="#f2ecde"
-              highlights={0.35}
-              layering={0.6}
-              edges={0.5}
-              waves={0.4}
-              caustic={0.35}
-              size={2}
-              speed={reduce ? 0 : 1.2}
-              style={{ width: '100%', height: '100%' }}
-            />
-          </Suspense>
-        </div>
-      </foreignObject>
+/* the sea the cliff drops into — the heart's water shader. a plain div, not a
+   foreignObject: safari ignores the svg's scaling in there, so the sea floated
+   over the valley on a mac and was off the screen on a phone. it covers the
+   bottom right 880 x 120 of the drawing's 1440 x 900. left edge tucks under the
+   cliff, top edge stays below the pine bases */
+function Sea() {
+  const reduce = useReducedMotion()
+
+  return (
+    <div
+      className="absolute bottom-0 left-1/2"
+      style={{
+        /* the bigger of the two scales, like the svg's own "slice" */
+        width: 'max(100cqw * 880 / 1440, 100cqh * 880 / 900)',
+        aspectRatio: '880 / 120',
+        /* starts 160 left of the middle */
+        transform: 'translateX(calc(-100% * 160 / 880))',
+        WebkitMaskImage: SEA_MASK,
+        maskImage: SEA_MASK,
+        WebkitMaskSize: '100% 100%',
+        maskSize: '100% 100%',
+      }}
+    >
+      <Suspense
+        fallback={
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              background: 'radial-gradient(circle at 35% 30%, #7fa3bd 0%, #3f688c 55%, #2a4a6b 100%)',
+            }}
+          />
+        }
+      >
+        {/* the sea wears the site's dusk — slate navy with cream glints,
+            not the heart's pool blue */}
+        <Water
+          colorBack="#35608a"
+          colorHighlight="#f2ecde"
+          highlights={0.35}
+          layering={0.6}
+          edges={0.5}
+          waves={0.4}
+          caustic={0.35}
+          size={2}
+          speed={reduce ? 0 : 1.2}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </Suspense>
+    </div>
+  )
+}
+
+/* in front of the sea */
+function Cliff() {
+  const reduce = useReducedMotion()
+
+  return (
+    <svg {...DRAWING}>
       {/* gold glint along the waterline, same language as the cliff edges */}
       <path
         d="M560 806 Q710 794 860 802 Q1010 812 1160 804 Q1260 799 1360 804 Q1405 806 1440 802"
@@ -195,5 +220,15 @@ export default function Scene({ progress }: { progress: MotionValue<number> }) {
         <path d="M606 598 q6 4 6 11" stroke="#c4a35c" strokeWidth="2" fill="none" opacity="0.35" />
       </g>
     </svg>
+  )
+}
+
+export default function Scene({ progress }: { progress: MotionValue<number> }) {
+  return (
+    <div className="absolute inset-0 [container-type:size]" aria-hidden>
+      <Land progress={progress} />
+      <Sea />
+      <Cliff />
+    </div>
   )
 }
