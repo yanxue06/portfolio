@@ -21,7 +21,7 @@
     "@types/three": "^0.187.0",
     "playwright-core": "^1.65.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.4.6"
   },
   "patchedDependencies": {
     "n8ao@2.0.1": "patches/n8ao@2.0.1.patch"
