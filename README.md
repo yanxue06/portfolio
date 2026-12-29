@@ -14,5 +14,5 @@ npm works too if Bun isn't around.
 
 ## Stack
 
-Vite + React 18 + TypeScript, Tailwind 3, framer-motion for animation, lucide-react for icons. Fonts: Almarai (global) and Instrument Serif italic (accents), loaded from Google Fonts in `index.html`. 
+Vite + React 18 + TypeScript, Tailwind 3, framer-motion for animation, lucide-react for icons. Fonts: Archivo and Space Mono, self-hosted through `@fontsource`.
 
