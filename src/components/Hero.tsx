@@ -21,8 +21,8 @@ const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 const ROLES = [
   'computer engineering @ uwaterloo',
-  'swe intern @ photon (google, vercel + sequoia backed)',
-  'prev @ bitgo',
+  'core platform @ live time',
+  'incoming @ vercel (v0)',
 ]
 const TAGLINE = 'i build infra and dev tools, mostly in rust and typescript.'
 
@@ -250,15 +250,18 @@ export default function Hero() {
             initial={reduce ? false : { y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.55, duration: 0.8, ease: EASE }}
-            className="ink text-[14px] leading-relaxed opacity-90 sm:text-[15px]"
+            className="ink overflow-hidden text-[14px] leading-relaxed opacity-90 sm:text-[15px]"
           >
-            {/* each role is one unbreakable chunk — lines only split at the dots */}
-            {ROLES.map((role, i) => (
-              <span key={role} className="whitespace-nowrap">
-                {role}
-                {i < ROLES.length - 1 && <span className="mx-1.5">·</span>}
-              </span>
-            ))}
+            {/* phones wrap between roles, never inside one. each dot sits in front
+               of its role, so the one that would start a line lands out of view */}
+            <span className="-ml-4 flex flex-wrap">
+              {ROLES.map((role) => (
+                <span key={role}>
+                  <span className="inline-block w-4 text-center">·</span>
+                  {role}
+                </span>
+              ))}
+            </span>
           </m.p>
           <m.p
             initial={reduce ? false : { y: 14, opacity: 0 }}
