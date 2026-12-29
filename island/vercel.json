@@ -4,7 +4,7 @@
   "installCommand": "bun install",
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
-  "ignoreCommand": "echo \"ignore base: ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\"; git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- .",
+  "ignoreCommand": "echo \"ignore base: ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\"; git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . || exit 1",
   "headers": [
     {
       "source": "/assets/:bundle([^/]+\\.(?:js|css))",

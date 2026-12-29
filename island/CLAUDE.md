@@ -88,7 +88,7 @@ Monster handles: `monsters()` lists them (id, kind, state, hp, pos, home); `plac
 
 - Vercel project with Root Directory `island`, domain island.yxue.ca. `vercel.json` sets the Vite preset, `bun install`, `bun run build` and the `dist` output.
 - Ship through git pushes. A `vercel deploy` from this folder uploads the source, art included (63 MB), and Vercel's limits page lists a 100 MB cap for CLI uploads on Hobby.
-- **Ignored Build Step:** `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- .` (`ignoreCommand` in `vercel.json`) runs inside `island/`, and exit 0 skips the build. It diffs against the last deployed commit, so island changes anywhere in a push get built; it falls back to `HEAD^` when Vercel doesn't provide one. If a deploy is ever wrongly skipped, redeploy with "Use project's Ignore Build Step" unchecked.
+- **Ignored Build Step:** `git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . || exit 1` (`ignoreCommand` in `vercel.json`) runs inside `island/`, and exit 0 skips the build. It diffs against the last deployed commit, so island changes anywhere in a push get built; it falls back to `HEAD^` when Vercel doesn't provide one. The `|| exit 1` builds anyway when the last deploy is too old to be in Vercel's 10-commit clone. If a deploy is ever wrongly skipped, redeploy with "Use project's Ignore Build Step" unchecked.
 - **Git LFS has to be on** in the project's settings (Settings > Git), followed by a redeploy. With it off the build gets LFS pointer files, and `scripts/check-lfs.mjs` fails the build rather than ship a game with no art.
 - **Cache headers** (in `vercel.json`):
   - `.js` and `.css` files at the top level of `/assets/` are Vite's hashed bundles: `max-age=31536000, immutable`.
